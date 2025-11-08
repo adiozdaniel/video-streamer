@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: video-streamer-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_CDN_API_URL=http://localhost
+    networks:
+      - cdn-network
+    restart: unless-stopped
+
+networks:
+  cdn-network:
+    external: true
+    name: cdn_cdn-network
