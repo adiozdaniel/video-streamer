@@ -30,8 +30,13 @@ export default function Dashboard() {
       const data = await cdnApi.listVideos();
       setVideos(data);
       setError(null);
-    } catch (err) {
-      setError('Failed to load videos. Make sure the CDN backend is running.');
+    } catch (err: any) {
+      // Handle 503 Service Unavailable (video-service not ready)
+      if (err?.response?.status === 503 || err?.code === 'ERR_NETWORK') {
+        setError('Video catalog is currently unavailable. Coming soon!');
+      } else {
+        setError('Failed to load videos. Make sure the CDN backend is running.');
+      }
       console.error('Error loading videos:', err);
     } finally {
       setLoading(false);
@@ -91,13 +96,17 @@ export default function Dashboard() {
 
       {videos.length === 0 ? (
         <div className="text-center py-12">
-          <div className="text-gray-400 mb-4">No videos uploaded yet</div>
-          <a
-            href="/upload"
-            className="text-blue-400 hover:text-blue-300 underline"
-          >
-            Upload your first video
-          </a>
+          <div className="text-gray-400 mb-4">
+            {error ? 'Video catalog coming soon!' : 'No videos uploaded yet'}
+          </div>
+          {!error && (
+            <a
+              href="/upload"
+              className="text-blue-400 hover:text-blue-300 underline"
+            >
+              Upload your first video
+            </a>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
