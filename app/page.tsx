@@ -45,6 +45,8 @@ export default function Dashboard() {
 
   const getStatusBadge = (status: string) => {
     const colors = {
+      UPLOADING: 'bg-gray-500/20 text-gray-300',
+      UPLOADED: 'bg-yellow-500/20 text-yellow-300',
       PENDING: 'bg-yellow-500/20 text-yellow-300',
       PROCESSING: 'bg-blue-500/20 text-blue-300',
       PLAYABLE: 'bg-purple-500/20 text-purple-300',
@@ -147,10 +149,10 @@ export default function Dashboard() {
                     onClick={() => setSelectedVideo(video.id)}
                     className="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition-colors mb-2"
                   >
-                    ▶ Play Now (480p)
+                    ▶ Play Now
                   </button>
                   <p className="text-xs text-purple-300">
-                    🎬 HD qualities still processing in background
+                    🎬 Additional qualities still processing in background
                   </p>
                 </div>
               )}
