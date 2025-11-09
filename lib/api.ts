@@ -78,26 +78,18 @@ class CDNApiClient {
   }
 
   /**
-   * List all videos (mock implementation - needs backend endpoint)
+   * List all videos
    */
   async listVideos(): Promise<Video[]> {
-    try {
-      // This endpoint may not exist yet in the backend
-      // For now, return empty array or implement pagination
-      const response = await axios.get<Video[]>(`${this.baseUrl}/api/videos`);
-      return response.data;
-    } catch (error) {
-      console.warn('List videos endpoint not available:', error);
-      // Return mock data for development
-      return [];
-    }
+    const response = await axios.get<{ videos: Video[]; total: number; page: number; size: number }>(`${this.baseUrl}/api/videos`);
+    return response.data.videos;
   }
 
   /**
    * Get HLS master playlist URL for a video
    */
   getVideoUrl(videoId: string): string {
-    return `${this.baseUrl}/videos/processed/${videoId}/master.m3u8`;
+    return `${this.baseUrl}/videos/hls/${videoId}/master.m3u8`;
   }
 
   /**
