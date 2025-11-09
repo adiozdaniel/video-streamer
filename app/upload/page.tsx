@@ -59,7 +59,8 @@ export default function UploadPage() {
           <li>Supported formats: MP4, MOV, AVI, MKV</li>
           <li>Maximum file size: 5GB (configurable)</li>
           <li>Processing time: Varies based on video length and quality</li>
-          <li>Output formats: HLS adaptive streaming (1080p, 720p, 480p)</li>
+          <li>Output formats: HLS adaptive streaming (240p to 1080p, based on source resolution)</li>
+          <li className="text-purple-300">✨ Progressive playback: Video playable as soon as first quality is ready!</li>
         </ul>
       </div>
     </div>
