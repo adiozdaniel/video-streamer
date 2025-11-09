@@ -47,6 +47,7 @@ export default function Dashboard() {
     const colors = {
       PENDING: 'bg-yellow-500/20 text-yellow-300',
       PROCESSING: 'bg-blue-500/20 text-blue-300',
+      PLAYABLE: 'bg-purple-500/20 text-purple-300',
       READY: 'bg-green-500/20 text-green-300',
       FAILED: 'bg-red-500/20 text-red-300',
     };
@@ -140,12 +141,26 @@ export default function Dashboard() {
                 </div>
               )}
 
+              {video.status === 'PLAYABLE' && (
+                <div>
+                  <button
+                    onClick={() => setSelectedVideo(video.id)}
+                    className="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition-colors mb-2"
+                  >
+                    ▶ Play Now (480p)
+                  </button>
+                  <p className="text-xs text-purple-300">
+                    🎬 HD qualities still processing in background
+                  </p>
+                </div>
+              )}
+
               {video.status === 'READY' && (
                 <button
                   onClick={() => setSelectedVideo(video.id)}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                  className="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
                 >
-                  Play Video
+                  ▶ Play Video (All Qualities)
                 </button>
               )}
             </div>
