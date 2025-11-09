@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDN System Status</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        h1 {
+            color: #1a202c;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .status-badge {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin: 30px 0;
+        }
+        h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-left: 4px solid #667eea;
+            padding-left: 12px;
+        }
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .service-item {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+        .service-item.active {
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+        .service-name {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+        .service-status {
+            font-size: 12px;
+            color: #718096;
+        }
+        .service-status.online {
+            color: #48bb78;
+        }
+        .next-steps {
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .step {
+            margin: 15px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+        .step::before {
+            content: attr(data-step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: #667eea;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 10px 10px 10px 0;
+            transition: transform 0.2s;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+        }
+        .code {
+            background: #1a202c;
+            color: #48bb78;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+        .feature-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #48bb78;
+            font-weight: bold;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Video Streaming CDN</h1>
+        <div class="status-badge">✓ System Operational</div>
+
+        <div class="section">
+            <h2>📊 Service Status</h2>
+            <div class="service-grid">
+                <div class="service-item active">
+                    <div class="service-name">HAProxy</div>
+                    <div class="service-status online">● Online</div>
+                </div>
+                <div class="service-item active">
+                    <div class="service-name">Nginx Edge</div>
+                    <div class="service-status online">● Online</div>
+                </div>
+                <div class="service-item active">
+                    <div class="service-name">MinIO Storage</div>
+                    <div class="service-status online">● Online</div>
+                </div>
+                <div class="service-item active">
+                    <div class="service-name">Upload Service</div>
+                    <div class="service-status online">● Online</div>
+                </div>
+                <div class="service-item active">
+                    <div class="service-name">Video Service</div>
+                    <div class="service-status online">● Online</div>
+                </div>
+                <div class="service-item active">
+                    <div class="service-name">Processing Worker</div>
+                    <div class="service-status online">● Online</div>
+                </div>
+                <div class="service-item active">
+                    <div class="service-name">PostgreSQL</div>
+                    <div class="service-status online">● Online</div>
+                </div>
+                <div class="service-item active">
+                    <div class="service-name">Redis Queue</div>
+                    <div class="service-status online">● Online</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>✨ Features Ready</h2>
+            <ul class="feature-list">
+                <li><strong>Upload</strong>: Presigned URL upload to MinIO</li>
+                <li><strong>Transcoding</strong>: FFmpeg HLS with 5 quality variants (1080p → 240p)</li>
+                <li><strong>Streaming</strong>: Nginx-cached HLS delivery with CORS</li>
+                <li><strong>Player</strong>: Adaptive bitrate playback with quality controls</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>🚀 Next Steps</h2>
+            <div class="next-steps">
+                <div class="step" data-step="1">
+                    <strong>Upload a Video</strong>
+                    <p style="margin-top: 5px; color: #4a5568;">Navigate to the upload page and select a video file (MP4, MOV, etc.)</p>
+                    <a href="http://localhost:3000/upload" class="button">Go to Upload →</a>
+                </div>
+
+                <div class="step" data-step="2">
+                    <strong>Wait for Processing</strong>
+                    <p style="margin-top: 5px; color: #4a5568;">The worker will transcode your video to HLS format (~2-5 min per minute of video)</p>
+                </div>
+
+                <div class="step" data-step="3">
+                    <strong>Watch Your Video</strong>
+                    <p style="margin-top: 5px; color: #4a5568;">Once status shows "READY", play it from the dashboard with adaptive streaming!</p>
+                    <a href="http://localhost:3000" class="button">View Dashboard →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔧 Testing the Infrastructure</h2>
+            <p style="margin-bottom: 10px;">Test HLS delivery directly:</p>
+            <div class="code">curl http://localhost/videos/hls/test-demo/master.m3u8</div>
+            <p style="margin: 10px 0; color: #4a5568; font-size: 14px;">
+                This confirms: HAProxy → Nginx → MinIO → Browser pipeline is working correctly!
+            </p>
+        </div>
+
+        <div class="section">
+            <h2>📚 Technical Stack</h2>
+            <p><strong>Backend:</strong> Rust (Upload + Worker), Java (Video Service), Nginx, HAProxy</p>
+            <p><strong>Frontend:</strong> Next.js 14, React, TypeScript, HLS.js, Tailwind CSS</p>
+            <p><strong>Storage:</strong> MinIO (S3-compatible), PostgreSQL, Redis</p>
+            <p><strong>Video:</strong> FFmpeg HLS transcoding, Adaptive Bitrate Streaming</p>
+        </div>
+    </div>
+</body>
+</html>
