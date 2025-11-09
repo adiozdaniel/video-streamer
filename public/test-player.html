@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HLS Test Player</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.0"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #f1f5f9;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        .info {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .video-container {
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        video {
+            width: 100%;
+            display: block;
+        }
+        .stats {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .stat-box {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #3b82f6;
+        }
+        .quality-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #334155;
+            border: 1px solid #475569;
+            color: #f1f5f9;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button:hover {
+            background: #475569;
+        }
+        button.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 HLS Video Player Test</h1>
+
+        <div class="info">
+            <p><strong>Current Video ID:</strong> <span id="current-id"></span></p>
+            <p><strong>HLS URL:</strong> <code id="hls-url"></code></p>
+            <p style="margin-top: 10px; padding: 10px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 4px;">
+                <strong>⚠️ No videos uploaded yet!</strong><br>
+                To test with a real video, upload one at <a href="/upload" style="color: #0066cc;">http://localhost:3000/upload</a><br>
+                Currently testing with demo manifest (no actual video content).
+            </p>
+        </div>
+
+        <script>
+            document.getElementById('current-id').textContent = new URLSearchParams(window.location.search).get('id') || 'test-demo';
+        </script>
+
+        <div id="error-container"></div>
+
+        <div class="video-container">
+            <video id="video" controls></video>
+        </div>
+
+        <div class="quality-buttons" id="quality-buttons"></div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Quality Levels</div>
+                <div class="stat-value" id="stat-levels">-</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Current Quality</div>
+                <div class="stat-value" id="stat-current">-</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Buffer Length</div>
+                <div class="stat-value" id="stat-buffer">-</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Bandwidth</div>
+                <div class="stat-value" id="stat-bandwidth">-</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get video ID from URL parameter or use demo
+        const urlParams = new URLSearchParams(window.location.search);
+        const videoId = urlParams.get('id') || 'test-demo';
+        const hlsUrl = `http://localhost/videos/hls/${videoId}/master.m3u8`;
+        document.getElementById('hls-url').textContent = hlsUrl;
+
+        const video = document.getElementById('video');
+        const errorContainer = document.getElementById('error-container');
+        const qualityButtons = document.getElementById('quality-buttons');
+
+        let hls = null;
+
+        function showError(message) {
+            errorContainer.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        function updateStats() {
+            if (!hls) return;
+
+            // Update quality levels count
+            document.getElementById('stat-levels').textContent = hls.levels.length;
+
+            // Update current quality
+            const currentLevel = hls.currentLevel;
+            if (currentLevel >= 0 && hls.levels[currentLevel]) {
+                const level = hls.levels[currentLevel];
+                document.getElementById('stat-current').textContent = `${level.height}p (${Math.round(level.bitrate / 1000)} kbps)`;
+            } else {
+                document.getElementById('stat-current').textContent = 'Auto';
+            }
+
+            // Update buffer
+            const buffered = video.buffered;
+            if (buffered.length > 0) {
+                const bufferEnd = buffered.end(buffered.length - 1);
+                const bufferLength = bufferEnd - video.currentTime;
+                document.getElementById('stat-buffer').textContent = `${bufferLength.toFixed(1)}s`;
+            }
+
+            // Update bandwidth
+            if (hls.bandwidthEstimate) {
+                const bandwidth = (hls.bandwidthEstimate / 1000000).toFixed(2);
+                document.getElementById('stat-bandwidth').textContent = `${bandwidth} Mbps`;
+            }
+        }
+
+        function createQualityButtons() {
+            if (!hls) return;
+
+            qualityButtons.innerHTML = '';
+
+            // Auto button
+            const autoBtn = document.createElement('button');
+            autoBtn.textContent = 'Auto';
+            autoBtn.className = hls.currentLevel === -1 ? 'active' : '';
+            autoBtn.onclick = () => {
+                hls.currentLevel = -1;
+                createQualityButtons();
+            };
+            qualityButtons.appendChild(autoBtn);
+
+            // Quality buttons
+            hls.levels.forEach((level, index) => {
+                const btn = document.createElement('button');
+                btn.textContent = `${level.height}p`;
+                btn.className = hls.currentLevel === index ? 'active' : '';
+                btn.onclick = () => {
+                    hls.currentLevel = index;
+                    createQualityButtons();
+                };
+                qualityButtons.appendChild(btn);
+            });
+        }
+
+        if (Hls.isSupported()) {
+            console.log('HLS.js is supported');
+
+            hls = new Hls({
+                debug: true,
+                enableWorker: true,
+                lowLatencyMode: false,
+                backBufferLength: 90,
+            });
+
+            hls.loadSource(hlsUrl);
+            hls.attachMedia(video);
+
+            hls.on(Hls.Events.MANIFEST_PARSED, (event, data) => {
+                console.log('Manifest parsed:', data);
+                document.getElementById('stat-levels').textContent = data.levels.length;
+                createQualityButtons();
+
+                console.log('Available quality levels:');
+                data.levels.forEach((level, index) => {
+                    console.log(`  ${index}: ${level.width}x${level.height} @ ${Math.round(level.bitrate / 1000)} kbps`);
+                });
+            });
+
+            hls.on(Hls.Events.LEVEL_SWITCHED, (event, data) => {
+                console.log('Quality switched to:', hls.levels[data.level].height + 'p');
+                createQualityButtons();
+                updateStats();
+            });
+
+            hls.on(Hls.Events.ERROR, (event, data) => {
+                console.error('HLS error:', data);
+
+                if (data.fatal) {
+                    switch (data.type) {
+                        case Hls.ErrorTypes.NETWORK_ERROR:
+                            showError(`Network error: ${data.details}. Make sure the CDN backend is running.`);
+                            console.log('Attempting to recover...');
+                            hls.startLoad();
+                            break;
+                        case Hls.ErrorTypes.MEDIA_ERROR:
+                            showError('Media error. Attempting to recover...');
+                            hls.recoverMediaError();
+                            break;
+                        default:
+                            showError(`Fatal error: ${data.details}`);
+                            hls.destroy();
+                            break;
+                    }
+                }
+            });
+
+            hls.on(Hls.Events.FRAG_LOADED, () => {
+                updateStats();
+            });
+
+            // Update stats every second
+            setInterval(updateStats, 1000);
+
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            console.log('Native HLS support detected (Safari)');
+            video.src = hlsUrl;
+            video.addEventListener('loadedmetadata', () => {
+                console.log('Video loaded with native HLS');
+            });
+            video.addEventListener('error', (e) => {
+                showError('Failed to load video. Make sure the CDN backend is running.');
+                console.error('Video error:', e);
+            });
+        } else {
+            showError('HLS is not supported in this browser. Please use a modern browser.');
+        }
+    </script>
+</body>
+</html>
