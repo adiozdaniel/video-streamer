@@ -169,7 +169,7 @@ npm run build
 
 ### Connecting to Backend
 
-Ensure the CDN backend is running:
+[Ensure the CDN backend is running](https://github.com/adiozdaniel/video-cdn):
 
 ```bash
 cd ../cdn
